@@ -30,20 +30,20 @@ $metodo = $segmentos[1] ?? 'index';
 // encontra o parametro 
 $parametros = array_slice($segmentos, 2);
 
-//econtrar o arquivo
-$caminhoArquivo = "App\\Controllers\\{$controllerNome}.php";
+// Monta o FQCN (Fully Qualified Class Name)
+$classeController = "App\\Controllers\\{$controllerNome}";
 
-//valida os controllers, metodos e parametro
-if(file_exists($caminhoArquivo)){
-        $controller = new $caminhoArquivo();
-        if(method_exists($controller, $metodo)){
-            call_user_func_array([$controller, $metodo], $parametros);
-        } else{
-            http_response_code(404);
-            echo "<h1>Erro 404</h1><p>Ação {$metodo} não encontrado</p>";
-        }
+// class_exists() aciona automaticamente o autoloader do Composer
+if (class_exists($classeController)) {
+    $controller = new $classeController();
+    if (method_exists($controller, $metodo)) {
+        call_user_func_array([$controller, $metodo], $parametros);
     } else {
-        http_response_code(500);
-        echo "<h1?>Erro 500</h1><p> Classe {$controllerNome} mal configurado</p>";
+        http_response_code(404);
+        echo "<h1>Erro 404</h1><p>Ação '{$metodo}' não encontrada.</p>";
     }
+} else {
+    http_response_code(404);
+    echo "<h1>Erro 404</h1><p>Controlador '{$controllerNome}' não encontrado.</p>";
+}
 ?>
