@@ -1,36 +1,35 @@
 <?php
-declare(strict_types=1);
-$escape = static fn ($valor): string => htmlspecialchars((string) $valor, ENT_QUOTES, 'UTF-8');
+use App\Core\View;
 ?>
-<!doctype html>
-<html lang="pt-BR">
-<head><meta charset="utf-8"><title><?= htmlspecialchars($tituloPagina ?? ('Editar Chamado #' . $chamado['id']), ENT_QUOTES, 'UTF-8') ?></title></head>
-<body>
-<h1><?= htmlspecialchars($tituloPagina ?? ('Editar Chamado #' . $chamado['id']), ENT_QUOTES, 'UTF-8') ?></h1>
-<?php if (!empty($erros)): ?>
-    <div role="alert"><ul>
-        <?php foreach ($erros as $erro): ?><li><?= $escape($erro) ?></li><?php endforeach; ?>
-    </ul></div>
-<?php endif; ?>
-<form method="post" action="?url=chamado/atualizar">
-    <input type="hidden" name="id" value="<?= $escape($chamado['id']) ?>">
-    <label>Título <input name="titulo" required value="<?= $escape($chamado['titulo']) ?>"></label><br>
-    <label>Descrição <textarea name="descricao" required><?= $escape($chamado['descricao']) ?></textarea></label><br>
-    <label>Prioridade
-        <select name="prioridade" required>
-            <?php foreach (['Baixa', 'Media', 'Alta'] as $opcao): ?>
-                <option value="<?= $escape($opcao) ?>" <?= $chamado['prioridade'] === $opcao ? 'selected' : '' ?>><?= $escape($opcao) ?></option>
+<h1><?= View::escapar($tituloPagina ?? ('Editar Chamado #' . (int) $chamado['id'])) ?></h1>
+<?php require __DIR__ . '/../partials/alertas.php'; ?>
+<form action="?url=chamado/atualizar" method="POST">
+    <?= View::csrfField() ?>
+    <input type="hidden" name="id" value="<?= (int) $chamado['id'] ?>">
+    <div class="form-group">
+        <label for="titulo">Título do Problema:</label>
+        <input type="text" id="titulo" name="titulo" required maxlength="120" value="<?= View::escapar($chamado['titulo']) ?>">
+    </div>
+    <div class="form-group">
+        <label for="prioridade">Nível de Prioridade:</label>
+        <select id="prioridade" name="prioridade" required>
+            <?php foreach (['Baixa', 'Media', 'Alta'] as $prioridade): ?>
+                <option value="<?= View::escapar($prioridade) ?>" <?= $chamado['prioridade'] === $prioridade ? 'selected' : '' ?>><?= View::escapar($prioridade) ?></option>
             <?php endforeach; ?>
         </select>
-    </label><br>
-    <label>Status
-        <select name="status" required>
-            <?php foreach (['Aberto', 'Em Andamento', 'Concluido'] as $opcao): ?>
-                <option value="<?= $escape($opcao) ?>" <?= $chamado['status'] === $opcao ? 'selected' : '' ?>><?= $escape($opcao) ?></option>
+    </div>
+    <div class="form-group">
+        <label for="status">Status do Atendimento:</label>
+        <select id="status" name="status" required>
+            <?php foreach (['Aberto', 'Em Andamento', 'Concluido'] as $status): ?>
+                <option value="<?= View::escapar($status) ?>" <?= $chamado['status'] === $status ? 'selected' : '' ?>><?= View::escapar($status) ?></option>
             <?php endforeach; ?>
         </select>
-    </label><br>
-    <button type="submit">Salvar alterações</button>
+    </div>
+    <div class="form-group">
+        <label for="descricao">Descrição Detalhada:</label>
+        <textarea id="descricao" name="descricao" rows="5" required><?= View::escapar($chamado['descricao']) ?></textarea>
+    </div>
+    <button type="submit">Salvar Alterações</button>
+    <a href="?url=chamado/index">Cancelar</a>
 </form>
-</body>
-</html>

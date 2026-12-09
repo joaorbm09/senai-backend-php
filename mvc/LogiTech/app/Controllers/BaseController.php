@@ -18,6 +18,19 @@ abstract class BaseController
         exit;
     }
 
+    protected function validarCsrf(): void
+    {
+        $tokenEnviado = $_POST['csrf_token'] ?? '';
+        $tokenSessao = $_SESSION['csrf_token'] ?? '';
+
+        if (!is_string($tokenEnviado) || !is_string($tokenSessao)
+            || $tokenEnviado === '' || $tokenSessao === ''
+            || !hash_equals($tokenSessao, $tokenEnviado)) {
+            http_response_code(403);
+            exit('Erro 403: Falha na validação de segurança (Token CSRF inválido ou expirado).');
+        }
+    }
+
     protected function jsonResponse(array $dados, int $statusCode = 200): void
     {
         http_response_code($statusCode);

@@ -53,8 +53,25 @@ class ChamadoModel
         return $stmt->rowCount() > 0;
     }
 
+    public function inserir(string $titulo, string $descricao, string $prioridade, string $status): bool
+    {
+        $stmt = $this->conexao()->prepare(
+            'INSERT INTO chamados (titulo, descricao, prioridade, status) VALUES (:titulo, :descricao, :prioridade, :status)'
+        );
+        return $stmt->execute(compact('titulo', 'descricao', 'prioridade', 'status'));
+    }
+
     public function listarTodos(): array
     {
         return $this->conexao()->query('SELECT id, titulo, descricao, prioridade, status FROM chamados ORDER BY id DESC')->fetchAll();
+    }
+
+    public function listarPorStatus(string $status): array
+    {
+        $stmt = $this->conexao()->prepare(
+            'SELECT id, titulo, descricao, prioridade, status FROM chamados WHERE status = :status ORDER BY id DESC'
+        );
+        $stmt->execute(['status' => $status]);
+        return $stmt->fetchAll();
     }
 }
